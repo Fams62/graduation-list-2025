@@ -172,6 +172,10 @@ function render() {
   fillSelect($('#sClass'), CLASSES.map((c) => new Option(c)));
   if (document.activeElement !== $('#year')) $('#year').value = S.settings.year;
   if (document.activeElement !== $('#date')) $('#date').value = S.settings.date;
+  $('#showEligibility').checked = S.settings.showEligibility !== false;
+  $('#showProgram').checked = S.settings.showProgram !== false;
+  $('#showClass').checked = S.settings.showClass !== false;
+  $('#showCongratulation').checked = S.settings.showCongratulation !== false;
 
   const words = $('#find').value.toLowerCase().split(/[\s,]+/).filter(Boolean);
   const found = list.filter((s) => words.every((w) => `${s.reg} ${s.name}`.toLowerCase().includes(w)));
@@ -245,7 +249,17 @@ $('#student').addEventListener('submit', async (e) => {
 $('#student').addEventListener('reset', () => { editing = null; $('#saveStudent').textContent = 'Add student'; $('#addTitle').textContent = 'Add a student'; });
 $('#find').addEventListener('input', () => S && render());
 
-$('#settings').addEventListener('submit', (e) => { e.preventDefault(); act('saveSettings', { year: $('#year').value, date: $('#date').value }); });
+$('#settings').addEventListener('submit', (e) => {
+  e.preventDefault();
+  act('saveSettings', {
+    year: $('#year').value,
+    date: $('#date').value,
+    showEligibility: $('#showEligibility').checked,
+    showProgram: $('#showProgram').checked,
+    showClass: $('#showClass').checked,
+    showCongratulation: $('#showCongratulation').checked
+  });
+});
 $('#progForm').addEventListener('submit', async (e) => { e.preventDefault(); if (await act('addProgramme', { title: $('#progTitle').value })) e.target.reset(); });
 $('#adminAdd').addEventListener('submit', async (e) => {
   e.preventDefault();

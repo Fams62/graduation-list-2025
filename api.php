@@ -98,6 +98,12 @@ function txn(callable $fn)
             }
             $before = json_encode($d);
         }
+        // Add new result-display settings to existing installations without changing their current values.
+        $d['settings'] = array_merge([
+            'year' => '2025', 'date' => '',
+            'showEligibility' => true, 'showProgram' => true,
+            'showClass' => true, 'showCongratulation' => true,
+        ], is_array($d['settings'] ?? null) ? $d['settings'] : []);
         $result = $fn($d);
         $failed = is_array($result) && ($result['ok'] ?? true) === false && empty($result['_save']);
         if (!$failed && json_encode($d) !== $before) {
@@ -466,9 +472,16 @@ $result = txn(function (array &$d) use ($in, $action) {
             $date = str_in($in, 'date', 10);
             if (!preg_match('/^(20\d\d|2100)$/', $year)) { return ['ok' => false, 'error' => 'Enter a valid year.']; }
             if ($date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) { return ['ok' => false, 'error' => 'Enter a valid date.']; }
-            $d['settings'] = ['year' => $year, 'date' => $date];
-            log_add($d, $user, 'Saved graduation settings (' . $year . ($date ? ', ' . $date : '') . ')');
-            return ['ok' => true, 'message' => 'Graduation settings saved.', 'state' => build_state($d, $user)];
+            $d['settings'] = [
+                'year' => $year,
+                'date' => $date,
+                'showEligibility' => !empty($in['showEligibility']),
+                'showProgram' => !empty($in['showProgram']),
+                'showClass' => !empty($in['showClass']),
+                'showCongratulation' => !empty($in['showCongratulation']),
+            ];
+            log_add($d, $user, 'Saved graduation settings and student result display options');
+            return ['ok' => true, 'message' => 'Graduation settings and result display options saved.', 'state' => build_state($d, $user)];
 
         case 'addProgramme':
             need($user, 'programmes');

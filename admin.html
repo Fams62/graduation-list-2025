@@ -102,6 +102,14 @@
         <label>Graduation date<input id="date" type="date"></label>
         <button class="primary">Save</button>
       </form>
+      <h3 class="ch sub2"><span class="ico"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span> Student result display</h3>
+      <div class="display-settings">
+        <label class="toggle-row"><input id="showEligibility" type="checkbox"><span><b>Show eligibility message</b><small>Display “You are eligible to graduate.”</small></span></label>
+        <label class="toggle-row"><input id="showProgram" type="checkbox"><span><b>Show programme</b><small>Display the student's programme on the result.</small></span></label>
+        <label class="toggle-row"><input id="showClass" type="checkbox"><span><b>Show class</b><small>Display the student's class on the result.</small></span></label>
+        <label class="toggle-row"><input id="showCongratulation" type="checkbox"><span><b>Show congratulation message</b><small>Display the congratulatory heading and closing message.</small></span></label>
+      </div>
+      <p class="hint">These settings apply immediately to the public student result checker.</p>
       <h3 class="ch sub2"><span class="ico"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span> Add a programme</h3>
       <form id="progForm" class="row">
         <label>Programme name<input id="progTitle" placeholder="e.g. B.Ed in Early Childhood Education" required></label>
@@ -149,6 +157,7 @@
   </form>
 </dialog>
 
+<script src="data.js"></script>
 <script src="api.js"></script>
 <script src="lib/read-excel-file.min.js"></script>
 <script src="lib/pdf.min.js"></script>

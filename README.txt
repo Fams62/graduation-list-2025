@@ -1,33 +1,30 @@
-WIAWSO COLLEGE OF EDUCATION - GRADUATION CHECKER
+Wiawso College of Education - Graduation Checker
 
-STATIC-HOST FIX
----------------
-The public registration checker now includes a browser-readable copy of the
-2025 graduation list in data.js. This means the student checker works even on
-hosting that cannot execute PHP.
+This version supports both PHP hosting and static hosting.
 
-Files required for the public checker:
-  index.html
-  style.css
-  script.js
-  api.js
-  data.js
-  logo.jpg
-  favicon.png
+NEW ADMIN FEATURE
+-----------------
+Admin > Graduation settings > Student result display lets an Assessment Officer turn these public result items ON/OFF independently:
+1. Eligibility message
+2. Programme
+3. Class
+4. Congratulation message
 
-For the full Admin login and editing functions, use a PHP-enabled host and
-keep api.php, the data/ folder, and the lib/ folder uploaded as well.
+All four are ON by default.
 
-TEST
-----
-Open the site and enter registration number 2125805.
-Expected result:
-  Name: ASUMAN, FRANK MANU
-  Programme: B.Ed in Junior High School
-  Class: First Class
+The settings apply immediately to the public student result checker after saving.
 
-IMPORTANT
----------
-The browser copy is intended for the public checker. Anyone who can inspect
-browser files may be able to read the graduation list. Do not put passwords,
-private records, or other confidential information into data.js.
+STATIC HOSTING
+--------------
+The public checker and static admin mode use browser localStorage. Admin changes are saved in that browser/device only.
+
+PHP HOSTING
+-----------
+On PHP hosting, settings are saved in the server data store and are shared by users of the site. Upload all files to a PHP-enabled host and make the data folder writable.
+
+DEFAULT STATIC ADMIN LOGIN
+--------------------------
+Username: admin
+Password: 1234
+
+Change the password after first login.

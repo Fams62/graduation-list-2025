@@ -41,14 +41,13 @@ form.addEventListener('submit', async (e) => {
       show('Registration number not found', [['Please check the number and try again. If it is still not found, contact the Academic Affairs Office of the College.']], 'missing');
     } else {
       const s = r.student;
-      show('Congratulations!', [
-        [s.name, 'who'],
-        ['You are eligible to graduate.'],
-        [s.program, 'detail'],
-        [s.className, 'class'],
-        ...(settings.date ? [[`Graduation date: ${formatDate(settings.date)}`, 'detail']] : []),
-        ['We are proud of your hard work. We wish you success in your teaching career!']
-      ]);
+      const lines = [[s.name, 'who']];
+      if (settings.showEligibility !== false) lines.push(['You are eligible to graduate.']);
+      if (settings.showProgram !== false) lines.push([s.program, 'detail']);
+      if (settings.showClass !== false) lines.push([s.className, 'class']);
+      if (settings.date) lines.push([`Graduation date: ${formatDate(settings.date)}`, 'detail']);
+      if (settings.showCongratulation !== false) lines.push(['We are proud of your hard work. We wish you success in your teaching career!']);
+      show(settings.showCongratulation !== false ? 'Congratulations!' : 'Graduation Result', lines);
     }
   } catch (err) {
     show('Could not check right now', [[err.message]], 'missing');

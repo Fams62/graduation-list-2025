@@ -192,3 +192,12 @@ dialog::backdrop{background:#0b205699;backdrop-filter:blur(2px)}
 #pwForm .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
 #pwError{color:var(--danger);font-weight:600;font-size:.92rem;margin-top:12px;min-height:1.4em}
 @media(max-width:560px){.intro>p{text-align:left}}
+
+
+.display-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.toggle-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #dbe2f0;border-radius:12px;background:#f8faff;cursor:pointer}
+.toggle-row input{width:20px;height:20px;accent-color:#12307a;flex:0 0 auto}
+.toggle-row span{display:grid;gap:3px}
+.toggle-row b{font-weight:700;color:#1d2945}
+.toggle-row small{color:#68738b;line-height:1.35}
+@media(max-width:720px){.display-settings{grid-template-columns:1fr}}
