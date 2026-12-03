@@ -41,9 +41,14 @@ form.addEventListener('submit', (e) => {
     ['You are eligible to graduate.'],
     [s.program, 'detail'],
     [s.className, 'class'],
+    ...(SETTINGS.date ? [[`Graduation date: ${formatDate(SETTINGS.date)}`, 'detail']] : []),
     ['We are proud of your hard work. We wish you success in your teaching career!']
   ]);
 });
 
 // Clear the previous result when a new number is typed
 input.addEventListener('input', () => message.replaceChildren());
+
+$('#batch').textContent = SETTINGS.year;
+document.title = `${SETTINGS.year} Graduation Check | Wiawso College of Education`;
+if (SETTINGS.date) $('#gradDate').textContent = `Graduation date: ${formatDate(SETTINGS.date)}`;

@@ -1,3 +1,4 @@
+const SETTINGS = {"year": "2025", "date": "", "updated": 0};
 const GRADUATES = [
  {
   "id": "early",
