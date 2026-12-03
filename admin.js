@@ -1,25 +1,54 @@
-// NOTE: this login only hides the dashboard in the browser. It is not real security.
+// Admin page. All data lives on the server: every change here is saved there straight away.
 const $ = (s) => document.querySelector(s);
-const CLASSES = ['First Class', 'Second Class Upper Division', 'Second Class Lower Division', 'Third Class', 'Pass'];
-let editing = null; // reg no. of the student being edited
-
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
-const note = (text) => { $('#notice').textContent = text; };
+const CLASSES = ['First Class', 'Second Class Upper Division', 'Second Class Lower Division', 'Third Class', 'Pass'];
+let S = null;        // latest state from the server
+let editing = null;  // reg no. of the student being edited
 
-// ---------- Login ----------
-function setLogin(on) {
+const can = (perm) => !!S && S.perms.includes(perm);
+let noteTimer;
+function note(text, bad) {
+  const n = $('#notice');
+  n.textContent = text; n.className = bad ? 'bad' : '';
+  clearTimeout(noteTimer);
+  if (text) noteTimer = setTimeout(() => { n.textContent = ''; }, 9000);
+}
+
+// Send a change to the server, then show the fresh data it returns
+async function act(action, data, okMessage) {
+  try {
+    const r = await api(action, data);
+    if (r.state) { S = r.state; render(); }
+    note(r.message || okMessage || 'Done.');
+    return r;
+  } catch (e) {
+    if (e.code === 401) { S = null; showView(); return null; }
+    note(e.message, true);
+    return null;
+  }
+}
+
+// ---------- Login / logout ----------
+function showView() {
+  const on = !!S;
   $('#login').hidden = on;
   $('#dash').hidden = !on;
-  $('#logout').hidden = !on;
-  try { on ? sessionStorage.setItem('wce-admin', '1') : sessionStorage.removeItem('wce-admin'); } catch (e) {}
+  if (on) {
+    render();
+    if (S.user.must_change) openPassword(true);
+  }
 }
-$('#loginForm').addEventListener('submit', (e) => {
+$('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (adminLogin($('#user').value, $('#pass').value)) {
-    $('#loginForm').reset(); $('#loginError').textContent = ''; setLogin(true);
-  } else $('#loginError').textContent = 'Wrong username or password.';
+  const btn = e.target.querySelector('button.primary');
+  btn.disabled = true; $('#loginError').textContent = '';
+  try {
+    const r = await api('login', { username: $('#user').value, password: $('#pass').value });
+    $('#loginForm').reset(); S = r.state; showView();
+  } catch (err) { $('#loginError').textContent = err.message; }
+  finally { btn.disabled = false; }
 });
-$('#logout').onclick = () => setLogin(false);
+$('#logout').onclick = async () => { try { await api('logout'); } catch (e) {} S = null; showView(); };
 $('#showPass').onclick = () => {
   const on = $('#pass').type === 'password';
   $('#pass').type = on ? 'text' : 'password';
@@ -27,32 +56,27 @@ $('#showPass').onclick = () => {
   $('#showPass').setAttribute('aria-label', on ? 'Hide password' : 'Show password');
 };
 
-// ---------- Data ----------
-const allStudents = () => GRADUATES.flatMap((p) => p.classes.flatMap((c) => c.students.map(([reg, name]) => ({ reg, name, prog: p.id, program: p.title, cls: c.name }))));
-
-function remove(reg) {
-  GRADUATES.forEach((p) => p.classes.forEach((c) => { c.students = c.students.filter((s) => s[0] !== reg); }));
+// ---------- My password ----------
+const pwDialog = $('#pwDialog');
+function openPassword(forced) {
+  $('#pwForm').reset(); $('#pwError').textContent = '';
+  $('#pwSub').textContent = forced ? 'For your security, choose a new password before you continue.' : 'Choose a new password for your account.';
+  $('#pwCancel').hidden = !!forced;
+  pwDialog.dataset.forced = forced ? '1' : '';
+  if (!pwDialog.open) pwDialog.showModal();
 }
-function put({ reg, name, cls }, progId) {
-  remove(reg); // a registration number appears only once
-  const p = GRADUATES.find((x) => x.id === progId);
-  let c = p.classes.find((x) => x.name === cls);
-  if (!c) {
-    c = { name: cls, students: [] };
-    p.classes.push(c);
-    p.classes.sort((a, b) => CLASSES.indexOf(a.name) - CLASSES.indexOf(b.name));
-  }
-  c.students.push([reg, name]);
-}
-function save(message) {
-  SETTINGS.updated = Date.now();
+$('#myPass').onclick = () => openPassword(false);
+$('#pwCancel').onclick = () => pwDialog.close();
+pwDialog.addEventListener('cancel', (e) => { if (pwDialog.dataset.forced) e.preventDefault(); }); // Esc cannot skip a forced change
+$('#pwForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('#pwNew').value !== $('#pwNew2').value) { $('#pwError').textContent = 'The two new passwords do not match.'; return; }
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ settings: SETTINGS, programs: GRADUATES }));
-    note(`${message} Remember to download data.js to publish.`);
-  } catch (e) { note(`${message} This browser could not save it: download data.js now.`); }
-  render();
-}
-
+    const r = await api('changePassword', { current: $('#pwCur').value, password: $('#pwNew').value });
+    pwDialog.dataset.forced = ''; pwDialog.close();
+    S = r.state; render(); note(r.message);
+  } catch (err) { $('#pwError').textContent = err.message; }
+});
 
 // ---------- Dashboard visuals ----------
 const COLORS = ['#12307a', '#74bdee', '#b34d8f', '#f2c200', '#8a93a8'];
@@ -66,22 +90,19 @@ const svgEl = (tag, attrs = {}, text) => {
 const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
 
 function renderStats(list) {
-  const cards = [['Total students', list.length, true], ...GRADUATES.map((p) => [p.title, list.filter((s) => s.prog === p.id).length])];
+  const cards = [['Total students', list.length, true], ...S.programmes.map((p) => [p.title, list.filter((s) => s.prog === p.id).length])];
   $('#stats').replaceChildren(...cards.map(([t, n, total]) => {
     const d = el('div', undefined, total ? 'stat total' : 'stat');
     d.append(el('b', n), el('span', t));
     return d;
   }));
-  $('#yearLabel').textContent = SETTINGS.year + (SETTINGS.date ? ` · ${formatDate(SETTINGS.date)}` : '');
 }
 
 function renderCharts(list) {
   const total = list.length;
   const counts = CLASSES.map((c) => list.filter((s) => s.cls === c).length);
-
-  // Donut: students by class
   const box = $('#chartClass');
-  if (!total) { box.replaceChildren(el('p', 'No students yet. Import a list to see this chart.', 'empty')); }
+  if (!total) box.replaceChildren(el('p', 'No students in the list yet.', 'empty'));
   else {
     const R = 48, C = 2 * Math.PI * R;
     const svg = svgEl('svg', { viewBox: '0 0 120 120', role: 'img', 'aria-label': 'Students by class' });
@@ -107,21 +128,17 @@ function renderCharts(list) {
     wrap.append(svg, legend);
     box.replaceChildren(wrap);
   }
-
-  // Stacked bars: class mix for each programme
   const prog = $('#chartProg');
-  if (!total) { prog.replaceChildren(el('p', 'No students yet.', 'empty')); return; }
-  const rows = GRADUATES.map((p) => {
+  if (!total) { prog.replaceChildren(el('p', 'No students in the list yet.', 'empty')); return; }
+  const rows = S.programmes.map((p) => {
     const mine = list.filter((s) => s.prog === p.id);
-    const row = el('div', undefined, 'stack');
-    const head = el('div', undefined, 't');
+    const row = el('div', undefined, 'stack'), head = el('div', undefined, 't');
     head.append(el('span', p.title), el('span', `${mine.length} student${mine.length === 1 ? '' : 's'}`));
     const bar = el('div', undefined, 'bar');
     CLASSES.forEach((c, i) => {
       const n = mine.filter((s) => s.cls === c).length;
       if (!n) return;
-      const seg = el('i'); seg.style.width = `${(n / mine.length) * 100}%`; seg.style.background = COLORS[i];
-      seg.title = `${c}: ${n}`;
+      const seg = el('i'); seg.style.width = `${(n / mine.length) * 100}%`; seg.style.background = COLORS[i]; seg.title = `${c}: ${n}`;
       bar.append(seg);
     });
     row.append(head, bar);
@@ -133,48 +150,106 @@ function renderCharts(list) {
 }
 
 // ---------- Screen ----------
+const progTitle = (id) => (S.programmes.find((p) => p.id === id) || {}).title || '';
+function fillSelect(sel, options, keep = true) {
+  const old = sel.value;
+  sel.replaceChildren(...options);
+  if (keep && [...sel.options].some((o) => o.value === old)) sel.value = old;
+}
+const progOptions = () => S.programmes.map((p) => new Option(p.title, p.id));
+
 function render() {
-  const list = allStudents();
+  const list = S.students;
+  document.querySelectorAll('[data-perm]').forEach((e) => { e.hidden = !can(e.dataset.perm); });
+  $('#who').textContent = `Signed in as ${S.user.name} · ${S.roles[S.user.role]}`;
+  $('#yearLabel').textContent = S.settings.year + (S.settings.date ? ` · ${formatDate(S.settings.date)}` : '');
   renderStats(list);
   renderCharts(list);
+
+  fillSelect($('#importProg'), progOptions());
+  fillSelect($('#sProg'), progOptions());
+  fillSelect($('#emptyProg'), [new Option('All programmes', ''), ...progOptions()]);
+  fillSelect($('#sClass'), CLASSES.map((c) => new Option(c)));
+  if (document.activeElement !== $('#year')) $('#year').value = S.settings.year;
+  if (document.activeElement !== $('#date')) $('#date').value = S.settings.date;
+
   const words = $('#find').value.toLowerCase().split(/[\s,]+/).filter(Boolean);
   const found = list.filter((s) => words.every((w) => `${s.reg} ${s.name}`.toLowerCase().includes(w)));
-  $('#count').textContent = `${found.length} found${found.length > 100 ? ' (showing first 100, search to narrow)' : ''}`;
+  $('#count').textContent = list.length ? `${found.length} found${found.length > 100 ? ' (showing first 100, search to narrow)' : ''}` : 'The list is empty. Add a student or import a list.';
   $('#rows').replaceChildren(...found.slice(0, 100).map((s) => {
     const tr = el('tr');
-    [s.reg, s.name, s.program].forEach((v) => tr.append(el('td', v)));
+    [s.reg, s.name, progTitle(s.prog)].forEach((v) => tr.append(el('td', v)));
     const ct = el('td'); ct.append(el('span', s.cls, `pill c${Math.max(0, CLASSES.indexOf(s.cls))}`)); tr.append(ct);
-    const edit = el('button', 'Edit'), del = el('button', 'Delete'), td = el('td');
-    edit.onclick = () => {
-      editing = s.reg;
-      $('#sReg').value = s.reg; $('#sName').value = s.name; $('#sProg').value = s.prog; $('#sClass').value = s.cls;
-      $('#saveStudent').textContent = 'Save changes';
-      $('#student').scrollIntoView({ block: 'center' });
+    const td = el('td');
+    if (can('save')) {
+      const edit = el('button', 'Edit');
+      edit.onclick = () => {
+        editing = s.reg;
+        $('#sReg').value = s.reg; $('#sName').value = s.name; $('#sProg').value = s.prog; $('#sClass').value = s.cls;
+        $('#saveStudent').textContent = 'Save changes'; $('#addTitle').textContent = 'Edit student';
+        $('#addCard').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      };
+      td.append(edit);
+    }
+    if (can('delete')) {
+      const del = el('button', 'Delete');
+      del.onclick = () => { if (confirm(`Delete ${s.name}? This removes them from the live system.`)) act('deleteStudent', { reg: s.reg }); };
+      td.append(del);
+    }
+    tr.append(td); return tr;
+  }));
+
+  if (can('accounts') && S.admins) renderAdmins();
+}
+
+function renderAdmins() {
+  fillSelect($('#aRole'), Object.entries(S.roles).map(([v, t]) => new Option(t, v)));
+  $('#roleHelp').textContent = 'Assessment Officer: full control, including admin accounts. Registrar: add, edit, delete and import students. Records Officer: add and edit students only.';
+  $('#admins').replaceChildren(...S.admins.map((a) => {
+    const tr = el('tr'), me = a.id === S.user.id;
+    tr.append(el('td', a.name + (me ? ' (you)' : '')), el('td', a.username));
+    const rt = el('td'), sel = el('select');
+    sel.append(...Object.entries(S.roles).map(([v, t]) => new Option(t, v)));
+    sel.value = a.role; sel.disabled = me; sel.setAttribute('aria-label', `Role of ${a.name}`);
+    sel.onchange = () => act('updateAdmin', { id: a.id, role: sel.value });
+    rt.append(sel); tr.append(rt);
+    const td = el('td');
+    const reset = el('button', 'Reset password');
+    reset.onclick = () => {
+      const p = prompt(`Type a temporary password for ${a.name} (at least 8 characters). They must change it when they log in.`);
+      if (p) act('updateAdmin', { id: a.id, password: p });
     };
-    del.onclick = () => { if (confirm(`Delete ${s.name}?`)) { remove(s.reg); save('Student deleted.'); } };
-    td.append(edit, del); tr.append(td); return tr;
+    td.append(reset);
+    if (!me) {
+      const del = el('button', 'Delete');
+      del.onclick = () => { if (confirm(`Delete the account of ${a.name}?`)) act('deleteAdmin', { id: a.id }); };
+      td.append(del);
+    }
+    if (a.must_change) td.append(el('span', 'Has not logged in yet', 'tag'));
+    tr.append(td); return tr;
+  }));
+  $('#log').replaceChildren(...(S.log.length ? S.log : [{ t: 0, user: '', text: 'Nothing has happened yet.' }]).map((l) => {
+    const li = el('li');
+    li.append(el('span', l.t ? new Date(l.t * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '', 'when'),
+      el('span', l.user ? `${l.user}: ${l.text}` : l.text));
+    return li;
   }));
 }
 
-$('#student').addEventListener('submit', (e) => {
+// ---------- Forms ----------
+$('#student').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const s = { reg: $('#sReg').value.trim(), name: $('#sName').value.trim().toUpperCase(), cls: $('#sClass').value };
-  const clash = allStudents().find((x) => x.reg === s.reg && x.reg !== editing);
-  if (clash) return note(`Registration number already belongs to ${clash.name}.`);
-  if (editing) remove(editing);
-  put(s, $('#sProg').value);
-  const message = editing ? 'Student updated.' : 'Student added.';
-  $('#student').reset();
-  save(message);
+  const r = await act('saveStudent', { reg: $('#sReg').value, name: $('#sName').value, prog: $('#sProg').value, cls: $('#sClass').value, original: editing || '' });
+  if (r) $('#student').reset();
 });
-$('#student').addEventListener('reset', () => { editing = null; $('#saveStudent').textContent = 'Add student'; });
-$('#find').addEventListener('input', render);
+$('#student').addEventListener('reset', () => { editing = null; $('#saveStudent').textContent = 'Add student'; $('#addTitle').textContent = 'Add a student'; });
+$('#find').addEventListener('input', () => S && render());
 
-$('#settings').addEventListener('submit', (e) => {
+$('#settings').addEventListener('submit', (e) => { e.preventDefault(); act('saveSettings', { year: $('#year').value, date: $('#date').value }); });
+$('#progForm').addEventListener('submit', async (e) => { e.preventDefault(); if (await act('addProgramme', { title: $('#progTitle').value })) e.target.reset(); });
+$('#adminAdd').addEventListener('submit', async (e) => {
   e.preventDefault();
-  SETTINGS.year = $('#year').value;
-  SETTINGS.date = $('#date').value;
-  save('Graduation settings saved.');
+  if (await act('addAdmin', { name: $('#aName').value, username: $('#aUser').value, role: $('#aRole').value, password: $('#aPass').value })) e.target.reset();
 });
 
 // ---------- Import ----------
@@ -230,6 +305,7 @@ function csvRows(text) {
     .map((c) => c.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"')));
 }
 
+
 $('#file').addEventListener('change', async () => {
   const file = $('#file').files[0];
   if (!file) return;
@@ -242,48 +318,42 @@ $('#file').addEventListener('change', async () => {
     const { students, skipped } = parseRows(rows);
     if (!students.length) throw new Error('No students found. Check the columns and class names.');
     const summary = CLASSES.map((c) => `${c}: ${students.filter((s) => s.cls === c).length}`).join(' · ');
+    const replace = $('#mode').value === 'replace';
     const ok = el('button', `Confirm import of ${students.length} students`);
     ok.className = 'primary';
-    ok.onclick = () => {
-      const progId = $('#importProg').value;
-      if ($('#mode').value === 'replace') GRADUATES.find((p) => p.id === progId).classes = [];
-      students.forEach((s) => put(s, progId));
-      box.replaceChildren(); $('#file').value = '';
-      save(`Imported ${students.length} students.`);
+    ok.onclick = async () => {
+      ok.disabled = true;
+      const r = await act('import', { prog: $('#importProg').value, mode: $('#mode').value, students });
+      ok.disabled = false;
+      if (r) { box.replaceChildren(); $('#file').value = ''; }
     };
-    box.replaceChildren(el('p', summary), ...(skipped.length ? [el('p', `${skipped.length} line(s) could not be read: ${skipped.slice(0, 5).join(' | ')}`)] : []), ok);
+    box.replaceChildren(el('p', summary),
+      ...(replace ? [el('p', `This will replace the current list for ${progTitle($('#importProg').value)}.`, 'warn')] : []),
+      ...(skipped.length ? [el('p', `${skipped.length} line(s) could not be read: ${skipped.slice(0, 5).join(' | ')}`)] : []), ok);
   } catch (err) {
     box.replaceChildren(el('p', `Could not import: ${err.message}`));
     $('#file').value = '';
   }
 });
 
-// ---------- Downloads and emptying ----------
+// ---------- Template download and emptying ----------
 function download(name, text) {
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
   a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$('#publish').onclick = () => download('data.js', `const SETTINGS = ${JSON.stringify(SETTINGS)};\nconst GRADUATES = ${JSON.stringify(GRADUATES, null, 1)};\n`);
 $('#template').onclick = () => download('students-template.csv', 'Reg No,Name,Class\n1234567,"SURNAME, OTHER NAMES",First Class\n');
 
-$('#empty').onclick = () => {
+$('#empty').onclick = async () => {
   const id = $('#emptyProg').value;
-  if (prompt('This removes students from the list. Type EMPTY to confirm.') !== 'EMPTY') return note('Nothing was removed.');
-  GRADUATES.filter((p) => !id || p.id === id).forEach((p) => { p.classes = []; });
-  save('List emptied.');
+  const what = id ? progTitle(id) : 'ALL programmes';
+  if (prompt(`This permanently removes the students of ${what} from the live system. Type EMPTY to confirm.`) !== 'EMPTY') return note('Nothing was removed.');
+  act('empty', { prog: id, confirm: 'EMPTY' });
 };
 
 // ---------- Start ----------
-const options = () => GRADUATES.map((p) => new Option(p.title, p.id));
-$('#importProg').append(...options());
-$('#sProg').append(...options());
-$('#emptyProg').append(new Option('All programmes', ''), ...options());
-$('#sClass').append(...CLASSES.map((c) => new Option(c)));
-$('#year').value = SETTINGS.year;
-$('#date').value = SETTINGS.date;
-render();
-let logged = false;
-try { logged = sessionStorage.getItem('wce-admin') === '1'; } catch (e) {}
-setLogin(logged);
+(async () => {
+  try { S = (await api('me')).state; } catch (e) { $('#loginError').textContent = e.message; }
+  showView();
+})();

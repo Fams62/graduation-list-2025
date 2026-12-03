@@ -9,15 +9,6 @@ const el = (tag, text, cls) => {
   return e;
 };
 
-// Exact registration number match only
-function find(reg) {
-  for (const p of GRADUATES)
-    for (const c of p.classes)
-      for (const [number, name] of c.students)
-        if (number === reg) return { reg, name, program: p.title, className: c.name };
-  return null;
-}
-
 function show(title, lines, cls = '') {
   const badge = el('div', undefined, 'status');
   badge.innerHTML = cls ? ICONS.no : ICONS.ok; // fixed icon markup only
@@ -29,29 +20,43 @@ function show(title, lines, cls = '') {
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-form.addEventListener('submit', (e) => {
+function applySettings(s) {
+  $('#batch').textContent = s.year;
+  document.title = `${s.year} Graduation Check | Wiawso College of Education`;
+  $('#gradDate').textContent = s.date ? `Graduation date: ${formatDate(s.date)}` : '';
+  return s;
+}
+let settings = { year: '2025', date: '' };
+api('settings').then((r) => { settings = applySettings(r.settings); }).catch(() => {});
+
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const s = find(input.value.replace(/\s/g, ''));
-  if (!s) {
-    show('Registration number not found', [['Please check the number and try again. If it is still not found, contact the Academic Affairs Office of the College.']], 'missing');
-    return;
-  }
-  show('Congratulations!', [
-    [s.name, 'who'],
-    ['You are eligible to graduate.'],
-    [s.program, 'detail'],
-    [s.className, 'class'],
-    ...(SETTINGS.date ? [[`Graduation date: ${formatDate(SETTINGS.date)}`, 'detail']] : []),
-    ['We are proud of your hard work. We wish you success in your teaching career!']
-  ]);
+  const reg = input.value.replace(/\s/g, '');
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    const r = await api('check', { reg });
+    settings = applySettings(r.settings);
+    if (!r.student) {
+      show('Registration number not found', [['Please check the number and try again. If it is still not found, contact the Academic Affairs Office of the College.']], 'missing');
+    } else {
+      const s = r.student;
+      show('Congratulations!', [
+        [s.name, 'who'],
+        ['You are eligible to graduate.'],
+        [s.program, 'detail'],
+        [s.className, 'class'],
+        ...(settings.date ? [[`Graduation date: ${formatDate(settings.date)}`, 'detail']] : []),
+        ['We are proud of your hard work. We wish you success in your teaching career!']
+      ]);
+    }
+  } catch (err) {
+    show('Could not check right now', [[err.message]], 'missing');
+  } finally { button.disabled = false; }
 });
 
 // Clear the previous result when a new number is typed
 input.addEventListener('input', () => message.replaceChildren());
-
-$('#batch').textContent = SETTINGS.year;
-document.title = `${SETTINGS.year} Graduation Check | Wiawso College of Education`;
-if (SETTINGS.date) $('#gradDate').textContent = `Graduation date: ${formatDate(SETTINGS.date)}`;
 
 // ---------- Admin login ----------
 const dialog = $('#adminDialog'), adminForm = $('#adminForm'), adminError = $('#adminError');
@@ -59,8 +64,13 @@ $('#adminOpen').addEventListener('click', () => { adminError.textContent = ''; d
 $('#adminClose').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // click outside to close
 dialog.addEventListener('close', () => adminForm.reset());
-adminForm.addEventListener('submit', (e) => {
+adminForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (adminLogin($('#adminUser').value, $('#adminPass').value)) location.href = 'admin.html';
-  else { adminError.textContent = 'Wrong username or password.'; $('#adminPass').select(); }
+  const btn = adminForm.querySelector('button[type=submit]');
+  btn.disabled = true; adminError.textContent = '';
+  try {
+    await api('login', { username: $('#adminUser').value, password: $('#adminPass').value });
+    location.href = 'admin.html';
+  } catch (err) { adminError.textContent = err.message; $('#adminPass').select(); }
+  finally { btn.disabled = false; }
 });

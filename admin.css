@@ -165,3 +165,30 @@ td button{padding:5px 12px;font-size:.85rem;margin-right:6px}
 }
 @media(max-width:420px){.grid2{grid-template-columns:1fr}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ================= Added: accounts, activity, dialogs ================= */
+.intro{align-items:flex-end}
+.intro>p{text-align:right;color:var(--muted)}
+.who{color:var(--muted);font-size:.95rem}
+.live{display:inline-block;margin-top:2px;font-size:.82rem;color:#17653a;font-weight:600}
+#notice.bad{background:#fbe6de;color:var(--danger)}
+.ch.sub2{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.scroll.short{max-height:300px}
+td select{margin:0;min-height:36px;padding:6px 10px;font-size:.88rem;width:auto}
+.tag{display:inline-block;margin-left:6px;font-size:.78rem;color:var(--muted)}
+.warn{color:var(--danger);font-weight:600}
+.log{list-style:none;display:grid;gap:0;max-height:360px;overflow:auto}
+.log li{display:flex;gap:14px;padding:9px 2px;border-bottom:1px solid #edf0f7;font-size:.9rem}
+.log li:last-child{border-bottom:0}
+.log .when{flex:none;width:7.5em;color:var(--muted);font-variant-numeric:tabular-nums}
+button:disabled{opacity:.55;cursor:wait}
+
+dialog{margin:auto;width:min(420px,100% - 32px);padding:0;border:0;border-radius:10px;border-top:4px solid var(--navy);
+  box-shadow:0 30px 70px -20px #0b2056aa;color:var(--ink)}
+dialog::backdrop{background:#0b205699;backdrop-filter:blur(2px)}
+#pwForm{padding:28px 26px 24px}
+#pwForm h2{font-family:var(--serif);font-size:1.8rem;line-height:1.1;color:var(--navy)}
+#pwForm .sub{margin:6px 0 18px}
+#pwForm .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+#pwError{color:var(--danger);font-weight:600;font-size:.92rem;margin-top:12px;min-height:1.4em}
+@media(max-width:560px){.intro>p{text-align:left}}
