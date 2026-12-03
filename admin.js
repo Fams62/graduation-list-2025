@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const CLASSES = ['First Class', 'Second Class Upper Division', 'Second Class Lower Division', 'Third Class', 'Pass'];
 let editing = null; // reg no. of the student being edited
 
-const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const note = (text) => { $('#notice').textContent = text; };
 
 // ---------- Login ----------
@@ -13,13 +13,19 @@ function setLogin(on) {
   $('#logout').hidden = !on;
   try { on ? sessionStorage.setItem('wce-admin', '1') : sessionStorage.removeItem('wce-admin'); } catch (e) {}
 }
-$('#login').addEventListener('submit', (e) => {
+$('#loginForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  if ($('#user').value.trim().toLowerCase() === 'admin' && $('#pass').value === '1234') {
-    $('#login').reset(); $('#loginError').textContent = ''; setLogin(true);
+  if (adminLogin($('#user').value, $('#pass').value)) {
+    $('#loginForm').reset(); $('#loginError').textContent = ''; setLogin(true);
   } else $('#loginError').textContent = 'Wrong username or password.';
 });
 $('#logout').onclick = () => setLogin(false);
+$('#showPass').onclick = () => {
+  const on = $('#pass').type === 'password';
+  $('#pass').type = on ? 'text' : 'password';
+  $('#showPass').setAttribute('aria-pressed', on);
+  $('#showPass').setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+};
 
 // ---------- Data ----------
 const allStudents = () => GRADUATES.flatMap((p) => p.classes.flatMap((c) => c.students.map(([reg, name]) => ({ reg, name, prog: p.id, program: p.title, cls: c.name }))));
@@ -47,18 +53,97 @@ function save(message) {
   render();
 }
 
+
+// ---------- Dashboard visuals ----------
+const COLORS = ['#12307a', '#74bdee', '#b34d8f', '#f2c200', '#8a93a8'];
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs = {}, text) => {
+  const e = document.createElementNS(NS, tag);
+  Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
+
+function renderStats(list) {
+  const cards = [['Total students', list.length, true], ...GRADUATES.map((p) => [p.title, list.filter((s) => s.prog === p.id).length])];
+  $('#stats').replaceChildren(...cards.map(([t, n, total]) => {
+    const d = el('div', undefined, total ? 'stat total' : 'stat');
+    d.append(el('b', n), el('span', t));
+    return d;
+  }));
+  $('#yearLabel').textContent = SETTINGS.year + (SETTINGS.date ? ` · ${formatDate(SETTINGS.date)}` : '');
+}
+
+function renderCharts(list) {
+  const total = list.length;
+  const counts = CLASSES.map((c) => list.filter((s) => s.cls === c).length);
+
+  // Donut: students by class
+  const box = $('#chartClass');
+  if (!total) { box.replaceChildren(el('p', 'No students yet. Import a list to see this chart.', 'empty')); }
+  else {
+    const R = 48, C = 2 * Math.PI * R;
+    const svg = svgEl('svg', { viewBox: '0 0 120 120', role: 'img', 'aria-label': 'Students by class' });
+    svg.append(svgEl('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: '#e8ecf5', 'stroke-width': 16 }));
+    let offset = 0;
+    counts.forEach((n, i) => {
+      if (!n) return;
+      const len = (n / total) * C;
+      svg.append(svgEl('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: COLORS[i], 'stroke-width': 16,
+        'stroke-dasharray': `${len} ${C - len}`, 'stroke-dashoffset': -offset, transform: 'rotate(-90 60 60)' }));
+      offset += len;
+    });
+    svg.append(svgEl('text', { x: 60, y: 62, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#12307a', 'font-family': 'Georgia,serif' }, total));
+    svg.append(svgEl('text', { x: 60, y: 77, 'text-anchor': 'middle', 'font-size': 8, fill: '#5f6880' }, 'students'));
+    const legend = el('ul', undefined, 'legend');
+    CLASSES.forEach((c, i) => {
+      const li = el('li'), sw = el('i');
+      sw.style.background = COLORS[i];
+      li.append(sw, el('span', c), el('b', counts[i]), el('em', `${pct(counts[i], total)}%`));
+      legend.append(li);
+    });
+    const wrap = el('div', undefined, 'donutwrap');
+    wrap.append(svg, legend);
+    box.replaceChildren(wrap);
+  }
+
+  // Stacked bars: class mix for each programme
+  const prog = $('#chartProg');
+  if (!total) { prog.replaceChildren(el('p', 'No students yet.', 'empty')); return; }
+  const rows = GRADUATES.map((p) => {
+    const mine = list.filter((s) => s.prog === p.id);
+    const row = el('div', undefined, 'stack');
+    const head = el('div', undefined, 't');
+    head.append(el('span', p.title), el('span', `${mine.length} student${mine.length === 1 ? '' : 's'}`));
+    const bar = el('div', undefined, 'bar');
+    CLASSES.forEach((c, i) => {
+      const n = mine.filter((s) => s.cls === c).length;
+      if (!n) return;
+      const seg = el('i'); seg.style.width = `${(n / mine.length) * 100}%`; seg.style.background = COLORS[i];
+      seg.title = `${c}: ${n}`;
+      bar.append(seg);
+    });
+    row.append(head, bar);
+    return row;
+  });
+  const keys = el('div', undefined, 'keys');
+  CLASSES.forEach((c, i) => { const k = el('span'), sw = el('i'); sw.style.background = COLORS[i]; k.append(sw, c); keys.append(k); });
+  prog.replaceChildren(...rows, keys);
+}
+
 // ---------- Screen ----------
 function render() {
   const list = allStudents();
-  $('#stats').replaceChildren(...[...GRADUATES.map((p) => [p.title, list.filter((s) => s.prog === p.id).length]), ['Total students', list.length]].map(([t, n]) => {
-    const d = el('div'); d.append(el('b', n), el('span', t)); return d;
-  }));
+  renderStats(list);
+  renderCharts(list);
   const words = $('#find').value.toLowerCase().split(/[\s,]+/).filter(Boolean);
   const found = list.filter((s) => words.every((w) => `${s.reg} ${s.name}`.toLowerCase().includes(w)));
   $('#count').textContent = `${found.length} found${found.length > 100 ? ' (showing first 100, search to narrow)' : ''}`;
   $('#rows').replaceChildren(...found.slice(0, 100).map((s) => {
     const tr = el('tr');
-    [s.reg, s.name, s.program, s.cls].forEach((v) => tr.append(el('td', v)));
+    [s.reg, s.name, s.program].forEach((v) => tr.append(el('td', v)));
+    const ct = el('td'); ct.append(el('span', s.cls, `pill c${Math.max(0, CLASSES.indexOf(s.cls))}`)); tr.append(ct);
     const edit = el('button', 'Edit'), del = el('button', 'Delete'), td = el('td');
     edit.onclick = () => {
       editing = s.reg;

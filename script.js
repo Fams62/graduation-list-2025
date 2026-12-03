@@ -52,3 +52,15 @@ input.addEventListener('input', () => message.replaceChildren());
 $('#batch').textContent = SETTINGS.year;
 document.title = `${SETTINGS.year} Graduation Check | Wiawso College of Education`;
 if (SETTINGS.date) $('#gradDate').textContent = `Graduation date: ${formatDate(SETTINGS.date)}`;
+
+// ---------- Admin login ----------
+const dialog = $('#adminDialog'), adminForm = $('#adminForm'), adminError = $('#adminError');
+$('#adminOpen').addEventListener('click', () => { adminError.textContent = ''; dialog.showModal(); $('#adminUser').focus(); });
+$('#adminClose').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // click outside to close
+dialog.addEventListener('close', () => adminForm.reset());
+adminForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (adminLogin($('#adminUser').value, $('#adminPass').value)) location.href = 'admin.html';
+  else { adminError.textContent = 'Wrong username or password.'; $('#adminPass').select(); }
+});
