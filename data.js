@@ -1,7 +1,7 @@
 const GRADUATES = [
  {
   "id": "early",
-  "title": "Early Grade Education",
+  "title": "B.Ed in Early Grade",
   "classes": [
    {
     "name": "First Class",
@@ -227,7 +227,7 @@ const GRADUATES = [
  },
  {
   "id": "primary",
-  "title": "Upper Primary Education",
+  "title": "B.Ed in Upper Primary",
   "classes": [
    {
     "name": "First Class",
@@ -493,7 +493,7 @@ const GRADUATES = [
  },
  {
   "id": "jhs",
-  "title": "JHS Education",
+  "title": "B.Ed in Junior High School",
   "classes": [
    {
     "name": "First Class",
