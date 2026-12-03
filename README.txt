@@ -9,10 +9,12 @@ REQUIREMENTS
 SET UP
 1. Upload everything in this folder to your host (for example into public_html).
 2. Make sure the "data" folder is writable by the server (permissions 755, or 775 if needed).
-3. Open admin.html (or use "Admin login" at the bottom of the student page).
-4. First login:   username  admin     password  1234
+3. Open yoursite/check.php first. It shows in plain words if anything is missing (PHP version,
+   data folder not writable, files not uploaded). Fix any item marked Fail, then DELETE check.php.
+4. Open admin.html (or use "Admin login" at the bottom of the student page).
+5. First login:   username  admin     password  1234
    You will be forced to choose a new password straight away.
-5. The first time the system runs it loads the original 2025 list (417 students).
+6. The first time the system runs it loads the original 2025 list (417 students).
    After that, everything is stored on the server in data/store.php.
 
 HOW DATA WORKS NOW
@@ -37,3 +39,8 @@ ROLES (who can do what)
 To change what a role can do, edit the PERMS list near the top of api.php.
 New admins get a temporary password and must change it the first time they log in.
 After 5 wrong passwords the login is locked for 10 minutes.
+
+IF YOU SEE "The server did not answer correctly" or a similar message
+- The site is not running on a PHP server (for example it was opened by double-clicking, or put on a
+  static host such as GitHub Pages or Netlify). Use a PHP host or XAMPP/WAMP, then open check.php.
+- If check.php itself shows as code or downloads, PHP is not enabled on that host.

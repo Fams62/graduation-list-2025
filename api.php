@@ -7,6 +7,10 @@ declare(strict_types=1);
  * Works on PHP 7.4 or newer. No database needed.
  */
 
+error_reporting(E_ALL);
+ini_set('display_errors', '0'); // warnings must never break the JSON reply
+ob_start();
+
 const STORE = __DIR__ . '/data/store.php';
 const SEED  = __DIR__ . '/data/seed.php';
 const GUARD = "<?php exit; ?>\n";
@@ -35,6 +39,9 @@ header('X-Content-Type-Options: nosniff');
 
 function out(array $data, int $code = 200): void
 {
+    while (ob_get_level() > 0) {
+        ob_end_clean(); // drop any stray output so the reply is clean JSON
+    }
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
@@ -190,13 +197,12 @@ function start_session(): void
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     ini_set('session.use_strict_mode', '1');
     session_name('wce_admin');
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/\\') . '/',
-        'secure'   => $https,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
+    $path = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/\\') . '/';
+    if (PHP_VERSION_ID >= 70300) {
+        session_set_cookie_params(['lifetime' => 0, 'path' => $path, 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    } else {
+        session_set_cookie_params(0, $path . '; samesite=Lax', '', $https, true); // older PHP
+    }
     session_start();
     if (isset($_SESSION['seen']) && time() - $_SESSION['seen'] > 7200) { // 2 hours idle
         $_SESSION = [];
