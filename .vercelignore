@@ -1,4 +1,0 @@
-# Remove these old public data files from the deployed project.
-data.js
-qr.js
-private-data/
