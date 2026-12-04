@@ -82,6 +82,13 @@ footer a{color:var(--magenta);font-weight:700;text-decoration:underline}
 .verification-progress{height:6px;overflow:hidden;border-radius:99px;background:#eee9f3}
 .verification-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--purple),var(--magenta),var(--gold));transition:width .55s ease}
 form[aria-busy="true"] button{opacity:.72;cursor:wait}
+.otp-form[hidden]{display:none}
+.otp-form label{color:var(--purple)}
+.otp-form input{letter-spacing:.28em;font-weight:800}
+.otp-form .resend-btn{margin-top:10px;color:var(--purple);background:#f0eaf7;border:1px solid #d8c9e7}
+.otp-form #changeRegistration{color:#665b75;background:#fff;border:1px solid #ded7e8}
+.otp-form .resend-btn:disabled{opacity:.6;cursor:wait}
+#otpStatus{min-height:1.5em;margin-top:10px;color:#655c72;font-size:.88rem}
 @media(max-width:520px){.verification-card{padding:26px 20px 22px;border-radius:20px}.verification-card h2{font-size:1.28rem}}
 @media(prefers-reduced-motion:reduce){.page-loader,.loader-mark,.loader-ring,.verification-spinner,.verification-steps li,.verification-steps li.active::before,.verification-progress span,.verification-card{animation:none!important;transition:none!important}}
 

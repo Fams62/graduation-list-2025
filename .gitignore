@@ -1,0 +1,6 @@
+# Keep the student roster and migration inputs out of source control.
+private-data/
+data.js
+qr.js
+.env.local
+.env.*.local
