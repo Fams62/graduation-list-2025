@@ -18,13 +18,40 @@ function find(reg) {
   return null;
 }
 
-// Spoken feedback (uses the browser's built-in voice; runs after the user taps the button)
+// Spoken feedback in a warm female voice (uses the browser's built-in voices;
+// runs after the user taps the button, which browsers allow)
+const FEMALE_HINTS = [
+  'google uk english female', 'microsoft aria', 'microsoft jenny', 'microsoft sonia', 'microsoft libby',
+  'microsoft hazel', 'microsoft susan', 'microsoft zira', 'samantha', 'karen', 'moira', 'tessa',
+  'serena', 'fiona', 'victoria', 'google us english', 'female'
+];
+const MALE_HINTS = ['male', 'david', 'mark', 'george', 'james', 'daniel', 'alex', 'fred', 'ryan', 'guy', 'thomas', 'oliver'];
+let voices = [];
+function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if ('speechSynthesis' in window) {
+  loadVoices();
+  speechSynthesis.addEventListener('voiceschanged', loadVoices);
+}
+
+function pickVoice() {
+  const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+  const isMale = (v) => MALE_HINTS.some((h) => new RegExp(`(^|[^a-z])${h}([^a-z]|$)`, 'i').test(v.name)) && !/female/i.test(v.name);
+  for (const hint of FEMALE_HINTS) {
+    const v = en.find((x) => x.name.toLowerCase().includes(hint) && !isMale(x));
+    if (v) return v;
+  }
+  return en.find((v) => !isMale(v)) || en[0] || null;
+}
+
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-GB';
-  u.rate = 0.95;
+  const v = pickVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'en-GB'; }
+  u.rate = 0.92;   // slightly slower, clear and friendly
+  u.pitch = 1.1;   // a touch higher for a softer, feminine tone
+  u.volume = 1;
   speechSynthesis.speak(u);
 }
 
