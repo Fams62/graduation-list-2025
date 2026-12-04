@@ -58,6 +58,7 @@ const el = (tag, text, cls) => {
 const GRAD_YEAR = '2025';
 const COLLEGE_NAME = 'Wiawso College of Education';
 const AFFILIATION = 'Affiliated to University of Skills Training and Entrepreneurial Development';
+const GRADUATION_LOOKUP_URL = 'https://graduation-list-2025.vercel.app/index.html';
 
 // "SURNAME, FIRST" -> "FIRST SURNAME"
 function displayName(name) {
@@ -65,17 +66,19 @@ function displayName(name) {
   return `${first || ''} ${last}`.trim().toUpperCase();
 }
 
-// Draw the pre-built QR matrix as an SVG (numbers only, so safe to build as markup)
-function qrSvg(reg) {
-  const entry = GOWN_QR[reg];
-  if (!entry) return '';
-  const [, n, b64] = entry;
-  const bytes = atob(b64);
-  let path = '';
-  for (let i = 0; i < n * n; i++) {
-    if ((bytes.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1) path += `M${i % n} ${Math.floor(i / n)}h1v1h-1z`;
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code for gown collection"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+function studentLookupUrl(reg) {
+  const url = new URL(GRADUATION_LOOKUP_URL);
+  url.searchParams.set('reg', reg);
+  return url.toString();
+}
+
+function qrImageUrl(reg) {
+  const url = new URL('https://api.qrserver.com/v1/create-qr-code/');
+  url.searchParams.set('data', studentLookupUrl(reg));
+  url.searchParams.set('size', '800x800');
+  url.searchParams.set('format', 'svg');
+  url.searchParams.set('qzone', '4');
+  return url.toString();
 }
 
 function buildSlip(s) {
@@ -106,13 +109,12 @@ function buildSlip(s) {
 
   const qr = el('div', undefined, 'sl-qr');
   const box = el('div', undefined, 'sl-qrbox');
-  const qrCode = qrSvg(s.reg);
-  if (qrCode) box.innerHTML = qrCode;
-  else {
-    box.classList.add('sl-qr-missing');
-    box.textContent = 'QR code is unavailable for this record.';
-  }
-  qr.append(box, el('b', qrCode ? 'SCAN AT THE GOWN DESK' : 'CONTACT THE GOWN DESK'));
+  const qrImage = el('img', undefined, 'sl-qr-image');
+  qrImage.src = qrImageUrl(s.reg);
+  qrImage.alt = 'Scan to open this student record on the graduation website';
+  qrImage.referrerPolicy = 'no-referrer';
+  box.append(qrImage);
+  qr.append(box, el('b', 'SCAN TO VIEW STUDENT DETAILS'), el('small', studentLookupUrl(s.reg)));
   body.append(info, qr);
 
   const office = el('div', undefined, 'sl-office');
@@ -129,8 +131,22 @@ function buildSlip(s) {
   slip.append(frame);
 }
 
-function printSlip(s) {
+async function printSlip(s) {
   buildSlip(s);
+  const qrImage = $('#slip .sl-qr-image');
+  if (qrImage && !qrImage.complete) {
+    await Promise.race([
+      new Promise((resolve) => {
+        qrImage.addEventListener('load', resolve, { once: true });
+        qrImage.addEventListener('error', resolve, { once: true });
+      }),
+      new Promise((resolve) => window.setTimeout(resolve, 15000))
+    ]);
+  }
+  if (qrImage && !qrImage.naturalWidth) {
+    show('QR code could not be loaded', [['Check your internet connection and try printing again.']], 'missing');
+    return;
+  }
   const old = document.title;
   document.title = `Gown Collection Slip - ${displayName(s.name)}`;
   window.print();
@@ -238,6 +254,17 @@ form.addEventListener('submit', async (e) => {
     checkButton.disabled = false;
   }
 });
+
+// QR links prefill the registration number and open the matching public record.
+const linkedRegistration = new URLSearchParams(window.location.search).get('reg');
+if (linkedRegistration && /^\d{6,12}$/.test(linkedRegistration)) {
+  input.value = linkedRegistration;
+  window.setTimeout(() => {
+    if (input.value !== linkedRegistration || form.getAttribute('aria-busy') === 'true') return;
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else checkButton.click();
+  }, 5200);
+}
 
 // Clear the previous result when a new number is typed
 input.addEventListener('input', () => {

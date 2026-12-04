@@ -91,42 +91,43 @@ form[aria-busy="true"] button{opacity:.72;cursor:wait}
 
 /* Gown collection slip: hidden on screen, shown only when printing */
 #slip{display:none}
-@page{size:A5 landscape;margin:0}
+@page{size:A4 portrait;margin:0}
 @media print{
   html,body{background:#fff!important;min-height:0!important;display:block!important}
   header,main,footer{display:none!important}
-  #slip{display:block;width:210mm;height:146mm;overflow:hidden;page-break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f1b2d;break-inside:avoid}
-  .sl-frame{box-sizing:border-box;position:relative;width:calc(210mm - 16mm);height:calc(146mm - 16mm);margin:8mm 8mm 0;border:1.6pt solid #2e0f63;border-radius:5mm;overflow:hidden;background:#fff}
-  .sl-head{display:flex;justify-content:space-between;align-items:center;height:27mm;padding:0 10mm;background:linear-gradient(90deg,#2e0f63 62%,#a3068f 62%);border-bottom:2mm solid #fbcf45;color:#fff}
-  .sl-head h1{font-size:17pt;line-height:1.1;text-transform:none}
-  .sl-head p{font-size:7.6pt;color:#e9e3f5;margin:1.5mm 0 1.5mm;opacity:1}
-  .sl-head b{font-size:8.5pt;color:#fbcf45}
-  .sl-title{display:flex;flex-direction:column;align-items:center;gap:2mm;width:62mm}
-  .sl-title span{display:block;width:100%;text-align:center;background:#fbcf45;color:#2e0f63;font-weight:800;font-size:10.5pt;padding:2.2mm 0;border-radius:5mm}
-  .sl-title small{font-size:7.5pt}
-  .sl-body{display:flex;gap:6mm;padding:5mm 10mm 0}
+  #slip{display:block;width:210mm;height:297mm;overflow:hidden;page-break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f1b2d;break-inside:avoid}
+  .sl-frame{box-sizing:border-box;position:relative;width:194mm;height:281mm;margin:8mm;border:1.6pt solid #2e0f63;border-radius:5mm;overflow:hidden;background:#fff}
+  .sl-head{display:flex;justify-content:space-between;align-items:center;height:42mm;padding:0 14mm;background:linear-gradient(90deg,#2e0f63 62%,#a3068f 62%);border-bottom:2mm solid #fbcf45;color:#fff}
+  .sl-head h1{font-size:23pt;line-height:1.1;text-transform:none}
+  .sl-head p{font-size:10pt;color:#e9e3f5;margin:2mm 0 2mm;opacity:1}
+  .sl-head b{font-size:12pt;color:#fbcf45}
+  .sl-title{display:flex;flex-direction:column;align-items:center;gap:3mm;width:72mm}
+  .sl-title span{display:block;width:100%;text-align:center;background:#fbcf45;color:#2e0f63;font-weight:800;font-size:17pt;padding:4mm 0;border-radius:5mm}
+  .sl-title small{font-size:11pt}
+  .sl-body{display:flex;align-items:flex-start;gap:12mm;padding:16mm 14mm 0}
   .sl-info{flex:1;min-width:0}
-  .sl-field{margin-bottom:3.2mm}
-  .sl-field small,.sl-checks small,.sl-lines small{display:block;font-size:6.8pt;font-weight:700;letter-spacing:.12em;color:#6b6580}
-  .sl-name{font-size:22pt;font-weight:800;color:#2e0f63;line-height:1.15;border-bottom:0;padding-bottom:1.5mm;position:relative}
+  .sl-field{margin-bottom:10mm}
+  .sl-field small,.sl-checks small,.sl-lines small{display:block;font-size:9pt;font-weight:700;letter-spacing:.12em;color:#6b6580}
+  .sl-name{font-size:31pt;font-weight:800;color:#2e0f63;line-height:1.15;border-bottom:0;padding-bottom:2mm;position:relative}
   .sl-name::after{content:"";position:absolute;left:0;bottom:0;width:22mm;height:1.8pt;background:#fbcf45}
-  .sl-row{display:flex;gap:14mm}
-  .sl-val{font-size:13pt;font-weight:700}
-  .sl-pill{display:inline-block;background:#2e0f63;color:#fbcf45;font-weight:800;font-size:11pt;padding:1.6mm 6mm;border-radius:5mm;margin-top:.5mm}
-  .sl-qr{width:54mm;flex:none;text-align:center;background:#f6f4fb;border:1.2pt solid #a3068f;border-radius:3mm;padding:4mm 0 3mm}
-  .sl-qrbox{width:44mm;height:44mm;margin:0 auto 2mm;border-radius:2mm;overflow:hidden;background:#fff}
+  .sl-row{display:flex;gap:18mm}
+  .sl-val{font-size:19pt;font-weight:700}
+  .sl-pill{display:inline-block;background:#2e0f63;color:#fbcf45;font-weight:800;font-size:16pt;padding:3mm 8mm;border-radius:5mm;margin-top:1mm}
+  .sl-qr{width:78mm;flex:none;text-align:center;background:#f6f4fb;border:1.2pt solid #a3068f;border-radius:4mm;padding:7mm 0 6mm}
+  .sl-qrbox{width:64mm;height:64mm;margin:0 auto 4mm;border-radius:2mm;overflow:hidden;background:#fff}
   .sl-qrbox.sl-qr-missing{display:grid;place-items:center;padding:5mm;color:#6b6580;font-size:9pt;line-height:1.3}
-  .sl-qrbox svg{display:block;width:100%;height:100%}
-  .sl-qr b{font-size:7.5pt;color:#a3068f;letter-spacing:.04em}
-  .sl-office{position:absolute;left:8mm;right:8mm;bottom:9mm;height:27mm;background:#f6f4fb;border:.8pt solid #bbb2d3;border-radius:3mm;padding:3mm 5mm}
-  .sl-checks{display:flex;align-items:center;gap:6mm}
-  .sl-checks small{color:#a3068f;width:50mm}
-  .sl-checks span{display:inline-flex;align-items:center;gap:2mm;font-weight:700;font-size:9pt}
-  .sl-checks i{display:inline-block;width:4mm;height:4mm;border:1pt solid #2e0f63;background:#fff}
-  .sl-lines{display:flex;gap:5mm;margin-top:7mm}
+  .sl-qrbox img{display:block;width:100%;height:100%;object-fit:contain}
+  .sl-qr b{display:block;font-size:10pt;color:#a3068f;letter-spacing:.04em}
+  .sl-qr small{display:block;margin:3mm auto 0;padding:0 6mm;font-size:8pt;color:#6b6580;overflow-wrap:anywhere}
+  .sl-office{position:absolute;left:14mm;right:14mm;bottom:17mm;height:42mm;background:#f6f4fb;border:.8pt solid #bbb2d3;border-radius:3mm;padding:6mm 8mm}
+  .sl-checks{display:flex;align-items:center;gap:8mm}
+  .sl-checks small{color:#a3068f;width:55mm}
+  .sl-checks span{display:inline-flex;align-items:center;gap:2.5mm;font-weight:700;font-size:12pt}
+  .sl-checks i{display:inline-block;width:5mm;height:5mm;border:1pt solid #2e0f63;background:#fff}
+  .sl-lines{display:flex;gap:8mm;margin-top:8mm}
   .sl-lines div{flex:1}
   .sl-lines div:nth-child(2){flex:2.2}
-  .sl-lines span{display:block;border-bottom:.7pt solid #6b6580;height:6mm}
-  .sl-lines small{margin-top:1mm;font-size:7pt;font-weight:400;letter-spacing:0}
-  .sl-note{position:absolute;left:0;right:0;bottom:2.5mm;text-align:center;font-size:6.8pt;color:#6b6580}
+  .sl-lines span{display:block;border-bottom:.7pt solid #6b6580;height:8mm}
+  .sl-lines small{margin-top:1mm;font-size:9pt;font-weight:400;letter-spacing:0}
+  .sl-note{position:absolute;left:0;right:0;bottom:4mm;text-align:center;font-size:8pt;color:#6b6580}
 }
