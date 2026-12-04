@@ -9,6 +9,32 @@ const el = (tag, text, cls) => {
   return e;
 };
 
+// Exact registration number match only
+function find(reg) {
+  for (const p of GRADUATES)
+    for (const c of p.classes)
+      for (const [number, name] of c.students)
+        if (number === reg) return { reg, name, program: p.title, className: c.name };
+  return null;
+}
+
+// Spoken feedback (uses the browser's built-in voice; runs after the user taps the button)
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+// "SURNAME, FIRST OTHER" -> "First Other Surname"
+function spokenName(name) {
+  const [last, first] = name.split(',').map((x) => x.trim());
+  const full = first ? `${first} ${last}` : last;
+  return full.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+}
+
 function show(title, lines, cls = '') {
   const badge = el('div', undefined, 'status');
   badge.innerHTML = cls ? ICONS.no : ICONS.ok; // fixed icon markup only
@@ -20,56 +46,26 @@ function show(title, lines, cls = '') {
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function applySettings(s) {
-  $('#batch').textContent = s.year;
-  document.title = `${s.year} Graduation Check | Wiawso College of Education`;
-  $('#gradDate').textContent = s.date ? `Graduation date: ${formatDate(s.date)}` : '';
-  return s;
-}
-let settings = { year: '2025', date: '' };
-api('settings').then((r) => { settings = applySettings(r.settings); }).catch(() => {});
-
-form.addEventListener('submit', async (e) => {
+form.addEventListener('submit', (e) => {
   e.preventDefault();
-  const reg = input.value.replace(/\s/g, '');
-  const button = form.querySelector('button');
-  button.disabled = true;
-  try {
-    const r = await api('check', { reg });
-    settings = applySettings(r.settings);
-    if (!r.student) {
-      show('Registration number not found', [['Please check the number and try again. If it is still not found, contact the Academic Affairs Office of the College.']], 'missing');
-    } else {
-      const s = r.student;
-      const lines = [[s.name, 'who']];
-      if (settings.showEligibility !== false) lines.push(['You are eligible to graduate.']);
-      if (settings.showProgram !== false) lines.push([s.program, 'detail']);
-      if (settings.showClass !== false) lines.push([s.className, 'class']);
-      if (settings.date) lines.push([`Graduation date: ${formatDate(settings.date)}`, 'detail']);
-      if (settings.showCongratulation !== false) lines.push(['We are proud of your hard work. We wish you success in your teaching career!']);
-      show(settings.showCongratulation !== false ? 'Congratulations!' : 'Graduation Result', lines);
-    }
-  } catch (err) {
-    show('Could not check right now', [[err.message]], 'missing');
-  } finally { button.disabled = false; }
+  const s = find(input.value.replace(/\s/g, ''));
+  if (!s) {
+    show('Registration number not found', [['Please check the number and try again. If it is still not found, contact the Academic Affairs Office of the College.']], 'missing');
+    speak('Sorry, your registration number was not found. Please check the number and try again.');
+    return;
+  }
+  show('Congratulations!', [
+    [s.name, 'who'],
+    ['You are eligible to graduate.'],
+    [s.program, 'detail'],
+    [s.className, 'class'],
+    ['We are proud of your hard work. We wish you success in your teaching career!']
+  ]);
+  speak(`Congratulations, ${spokenName(s.name)}. You are eligible to graduate.`);
 });
 
 // Clear the previous result when a new number is typed
-input.addEventListener('input', () => message.replaceChildren());
-
-// ---------- Admin login ----------
-const dialog = $('#adminDialog'), adminForm = $('#adminForm'), adminError = $('#adminError');
-$('#adminOpen').addEventListener('click', () => { adminError.textContent = ''; dialog.showModal(); $('#adminUser').focus(); });
-$('#adminClose').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // click outside to close
-dialog.addEventListener('close', () => adminForm.reset());
-adminForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = adminForm.querySelector('button[type=submit]');
-  btn.disabled = true; adminError.textContent = '';
-  try {
-    await api('login', { username: $('#adminUser').value, password: $('#adminPass').value });
-    location.href = 'admin.html';
-  } catch (err) { adminError.textContent = err.message; $('#adminPass').select(); }
-  finally { btn.disabled = false; }
+input.addEventListener('input', () => {
+  message.replaceChildren();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
 });
