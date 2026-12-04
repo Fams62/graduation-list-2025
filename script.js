@@ -1,6 +1,51 @@
 const ICONS = {"ok": "<svg class=\"icon\" aria-hidden=\"true\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z\"/></svg>", "no": "<svg class=\"icon\" aria-hidden=\"true\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path d=\"M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z\"/></svg>", "cap": "<svg class=\"icon\" aria-hidden=\"true\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 512\"><path d=\"M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9l0 28.1c0 28.4-10.8 57.7-22.3 80.8c-6.5 13-13.9 25.8-22.5 37.6C0 442.7-.9 448.3 .9 453.4s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7 .3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7C90.3 344.3 86 329.8 80 316.5l0-24.6c0-30.2 10.2-58.7 27.9-81.5c12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5 .8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1L624.2 182.6c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72L496.7 262.6 354.5 314c-11.1 4-22.8 6-34.5 6s-23.5-2-34.5-6L143.3 262.6 128 408z\"/></svg>", "award": "<svg class=\"icon\" aria-hidden=\"true\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\"><path d=\"M173.8 5.5c11-7.3 25.4-7.3 36.4 0L228 17.2c6 3.9 13 5.8 20.1 5.4l21.3-1.3c13.2-.8 25.6 6.4 31.5 18.2l9.6 19.1c3.2 6.4 8.4 11.5 14.7 14.7L344.5 83c11.8 5.9 19 18.3 18.2 31.5l-1.3 21.3c-.4 7.1 1.5 14.2 5.4 20.1l11.8 17.8c7.3 11 7.3 25.4 0 36.4L366.8 228c-3.9 6-5.8 13-5.4 20.1l1.3 21.3c.8 13.2-6.4 25.6-18.2 31.5l-19.1 9.6c-6.4 3.2-11.5 8.4-14.7 14.7L301 344.5c-5.9 11.8-18.3 19-31.5 18.2l-21.3-1.3c-7.1-.4-14.2 1.5-20.1 5.4l-17.8 11.8c-11 7.3-25.4 7.3-36.4 0L156 366.8c-6-3.9-13-5.8-20.1-5.4l-21.3 1.3c-13.2 .8-25.6-6.4-31.5-18.2l-9.6-19.1c-3.2-6.4-8.4-11.5-14.7-14.7L39.5 301c-11.8-5.9-19-18.3-18.2-31.5l1.3-21.3c.4-7.1-1.5-14.2-5.4-20.1L5.5 210.2c-7.3-11-7.3-25.4 0-36.4L17.2 156c3.9-6 5.8-13 5.4-20.1l-1.3-21.3c-.8-13.2 6.4-25.6 18.2-31.5l19.1-9.6C65 70.2 70.2 65 73.4 58.6L83 39.5c5.9-11.8 18.3-19 31.5-18.2l21.3 1.3c7.1 .4 14.2-1.5 20.1-5.4L173.8 5.5zM272 192a80 80 0 1 0 -160 0 80 80 0 1 0 160 0zM1.3 441.8L44.4 339.3c.2 .1 .3 .2 .4 .4l9.6 19.1c11.7 23.2 36 37.3 62 35.8l21.3-1.3c.2 0 .5 0 .7 .2l17.8 11.8c5.1 3.3 10.5 5.9 16.1 7.7l-37.6 89.3c-2.3 5.5-7.4 9.2-13.3 9.7s-11.6-2.2-14.8-7.2L74.4 455.5l-56.1 8.3c-5.7 .8-11.4-1.5-15-6s-4.3-10.7-2.1-16zm248 60.4L211.7 413c5.6-1.8 11-4.3 16.1-7.7l17.8-11.8c.2-.1 .4-.2 .7-.2l21.3 1.3c26 1.5 50.3-12.6 62-35.8l9.6-19.1c.1-.2 .2-.3 .4-.4l43.2 102.5c2.2 5.3 1.4 11.4-2.1 16s-9.3 6.9-15 6l-56.1-8.3-32.2 49.2c-3.2 5-8.9 7.7-14.8 7.2s-11-4.3-13.3-9.7z\"/></svg>"};
 const $ = (s) => document.querySelector(s);
 const form = $('#check'), input = $('#reg'), message = $('#message');
+const pageLoader = $('#pageLoader');
+const verificationOverlay = $('#verificationOverlay');
+
+// Welcome screen remains visible briefly and waits for the graduation data files.
+if (pageLoader) {
+  const pageStartedAt = performance.now();
+  let pageLoaderClosed = false;
+  const closePageLoader = () => {
+    if (pageLoaderClosed) return;
+    pageLoaderClosed = true;
+    const wait = Math.max(0, 1200 - (performance.now() - pageStartedAt));
+    window.setTimeout(() => pageLoader.classList.add('is-hidden'), wait);
+  };
+  if (document.readyState === 'complete') closePageLoader();
+  else window.addEventListener('load', closePageLoader, { once: true });
+  window.setTimeout(closePageLoader, 5000);
+}
+
+const pause = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+async function runVerification() {
+  const steps = [...verificationOverlay.querySelectorAll('.verification-steps li')];
+  const progress = verificationOverlay.querySelector('.verification-progress span');
+  verificationOverlay.hidden = false;
+  verificationOverlay.setAttribute('aria-hidden', 'false');
+  verificationOverlay.setAttribute('aria-busy', 'true');
+  steps.forEach((step, index) => step.classList.toggle('active', index === 0));
+  steps.forEach((step) => step.classList.remove('done'));
+  progress.style.width = '0%';
+
+  for (let index = 0; index < steps.length; index += 1) {
+    if (index > 0) {
+      steps[index - 1].classList.remove('active');
+      steps[index - 1].classList.add('done');
+      steps[index].classList.add('active');
+    }
+    progress.style.width = `${Math.round(((index + 1) / steps.length) * 100)}%`;
+    await pause(650);
+  }
+  steps.at(-1).classList.remove('active');
+  steps.at(-1).classList.add('done');
+  await pause(250);
+  verificationOverlay.hidden = true;
+  verificationOverlay.setAttribute('aria-hidden', 'true');
+  verificationOverlay.removeAttribute('aria-busy');
+}
 
 const el = (tag, text, cls) => {
   const e = document.createElement(tag);
@@ -151,27 +196,42 @@ function show(title, lines, cls = '') {
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-form.addEventListener('submit', (e) => {
+const checkButton = form.querySelector('button[type="submit"]');
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const s = find(input.value.replace(/\s/g, ''));
-  if (!s) {
-    show('Registration number not found', [['Please check the number and try again. If it is still not found, contact the Academic Affairs Office of the College.']], 'missing');
-    speak('Sorry, your registration number was not found. Please check the number and try again.');
-    return;
+  if (form.getAttribute('aria-busy') === 'true') return;
+  const registrationNumber = input.value.replace(/\s/g, '');
+  form.setAttribute('aria-busy', 'true');
+  input.disabled = true;
+  checkButton.disabled = true;
+  message.replaceChildren();
+
+  try {
+    await runVerification();
+    const s = find(registrationNumber);
+    if (!s) {
+      show('Registration number not found', [['Please check the number and try again. If it is still not found, contact the Academic Affairs Office of the College.']], 'missing');
+      speak('Sorry, your registration number was not found. Please check the number and try again.');
+      return;
+    }
+    show('Congratulations!', [
+      [s.name, 'who'],
+      ['You are eligible to graduate.'],
+      [s.program, 'detail'],
+      [s.className, 'class'],
+      ['We are proud of your hard work. We wish you success in your teaching career!']
+    ]);
+    const btn = el('button', ' Print my gown collection slip', 'print-btn');
+    btn.type = 'button';
+    btn.insertAdjacentHTML('afterbegin', ICONS.cap);
+    btn.addEventListener('click', () => printSlip(s));
+    message.querySelector('.caption').append(btn);
+    speak(`Congratulations, ${spokenName(s.name)}. You are eligible to graduate.`);
+  } finally {
+    form.removeAttribute('aria-busy');
+    input.disabled = false;
+    checkButton.disabled = false;
   }
-  show('Congratulations!', [
-    [s.name, 'who'],
-    ['You are eligible to graduate.'],
-    [s.program, 'detail'],
-    [s.className, 'class'],
-    ['We are proud of your hard work. We wish you success in your teaching career!']
-  ]);
-  const btn = el('button', ' Print my gown collection slip', 'print-btn');
-  btn.type = 'button';
-  btn.insertAdjacentHTML('afterbegin', ICONS.cap);
-  btn.addEventListener('click', () => printSlip(s));
-  message.querySelector('.caption').append(btn);
-  speak(`Congratulations, ${spokenName(s.name)}. You are eligible to graduate.`);
 });
 
 // Clear the previous result when a new number is typed

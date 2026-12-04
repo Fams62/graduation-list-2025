@@ -53,6 +53,38 @@ footer{background:transparent;color:#5b5275}
 .cta:hover,.cta:focus-visible{filter:brightness(1.07)}
 footer a{color:var(--magenta);font-weight:700;text-decoration:underline}
 
+/* Welcome loader and student record verification states */
+.page-loader{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#52127a,#1d0845 68%);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+.page-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-mark{display:grid;place-items:center;width:82px;height:82px;margin-bottom:10px;border-radius:24px;color:var(--purple);background:var(--gold);box-shadow:0 0 0 9px #ffffff18,0 16px 40px #10052666;animation:loader-float 1.8s ease-in-out infinite}
+.loader-mark .icon{width:44px;height:44px}
+.page-loader strong{font-size:1.15rem}
+.page-loader>span{color:#e6ddf2;font-size:.95rem}
+.loader-ring,.verification-spinner{width:42px;height:42px;border:4px solid #ffffff38;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+.loader-ring{margin-top:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes loader-float{50%{transform:translateY(-5px)}}
+.verification-overlay{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:20px;background:#160d26b8;backdrop-filter:blur(8px)}
+.verification-overlay[hidden]{display:none}
+.verification-card{width:min(100%,460px);padding:30px 28px 26px;border:1px solid #ffffffaa;border-radius:24px;text-align:center;background:#fff;box-shadow:0 28px 90px #13082766;animation:verify-in .25s ease both}
+@keyframes verify-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.verification-spinner{width:58px;height:58px;margin:0 auto 20px;border-width:5px;border-color:#2e0f6320;border-top-color:var(--magenta);border-right-color:var(--gold)}
+.verification-kicker{color:var(--magenta);font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.verification-card h2{margin:5px 0 8px;color:var(--purple);font-size:1.45rem;line-height:1.25}
+.verification-note{color:#655c72;font-size:.92rem}
+.verification-steps{display:grid;gap:10px;margin:23px 0 18px;padding:0;list-style:none;text-align:left}
+.verification-steps li{position:relative;padding:10px 12px 10px 40px;border-radius:11px;color:#756c82;background:#f6f4fb;font-size:.9rem;transition:background .25s,color .25s}
+.verification-steps li::before{position:absolute;left:13px;top:10px;display:grid;place-items:center;width:20px;height:20px;border:2px solid #c9c1d7;border-radius:50%;content:""}
+.verification-steps li.active{color:var(--purple);background:#f4edf8;font-weight:700}
+.verification-steps li.active::before{border-color:var(--magenta);border-top-color:transparent;animation:spin .7s linear infinite}
+.verification-steps li.done{color:#176b45;background:#eef8f1}
+.verification-steps li.done::before{border:0;border-radius:0;content:"✓";color:#15803d;font-size:1.2rem;font-weight:900}
+.verification-progress{height:6px;overflow:hidden;border-radius:99px;background:#eee9f3}
+.verification-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--purple),var(--magenta),var(--gold));transition:width .55s ease}
+form[aria-busy="true"] button{opacity:.72;cursor:wait}
+@media(max-width:520px){.verification-card{padding:26px 20px 22px;border-radius:20px}.verification-card h2{font-size:1.28rem}}
+@media(prefers-reduced-motion:reduce){.page-loader,.loader-mark,.loader-ring,.verification-spinner,.verification-steps li,.verification-steps li.active::before,.verification-progress span,.verification-card{animation:none!important;transition:none!important}}
+
 /* Print button on result card */
 .print-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:13px 22px;font:inherit;font-weight:700;color:var(--purple);background:var(--gold);border:0;border-radius:12px;cursor:pointer;box-shadow:0 8px 20px #2e0f6320}
 .print-btn:hover,.print-btn:focus-visible{filter:brightness(1.07)}
