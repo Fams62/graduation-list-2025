@@ -25,21 +25,13 @@
     <div class="field"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M0 96l576 0c0-35.3-28.7-64-64-64L64 32C28.7 32 0 60.7 0 96zm0 32L0 416c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-288L0 128zM64 405.3c0-29.5 23.9-53.3 53.3-53.3l117.3 0c29.5 0 53.3 23.9 53.3 53.3c0 5.9-4.8 10.7-10.7 10.7L74.7 416c-5.9 0-10.7-4.8-10.7-10.7zM176 192a64 64 0 1 1 0 128 64 64 0 1 1 0-128zm176 16c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16z"/></svg><input id="reg" inputmode="numeric" autocomplete="off" placeholder="Registration number" maxlength="9" required></div>
     <button type="submit"><svg class="icon" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg> Check my result</button>
   </form>
-  <form id="otpCheck" class="otp-form" hidden>
-    <label for="otpCode">Enter the 6-digit code sent to your registered student email</label>
-    <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
-    <button type="submit">Verify code and view result</button>
-    <button type="button" class="resend-btn" id="resendCode">Send another code</button>
-    <button type="button" class="resend-btn" id="changeRegistration">Use a different registration number</button>
-    <p id="otpStatus" role="status"></p>
-  </form>
   <div id="message" aria-live="polite"></div>
   <div class="verification-overlay" id="verificationOverlay" hidden aria-hidden="true">
     <section class="verification-card" role="status" aria-live="polite">
       <div class="verification-spinner" aria-hidden="true"><span></span></div>
       <p class="verification-kicker">Student record check</p>
-      <h2 id="verificationTitle">Preparing email verification</h2>
-      <p class="verification-note">Please wait while we verify the registration number against the graduation list.</p>
+      <h2 id="verificationTitle">Checking student record</h2>
+      <p class="verification-note">Please wait while we check the registration number against the graduation list.</p>
       <ol class="verification-steps" id="verificationSteps">
         <li class="active">Validating registration number</li>
         <li>Searching graduation records</li>
@@ -55,6 +47,8 @@
 </main>
 <footer>Wiawso College of Education · Graduation List 2025<br>Website by <a href="https://website-two-vert-26.vercel.app/" target="_blank" rel="noopener noreferrer">EdgeNova Solutions</a> (formerly Fams Designs Consults)</footer>
 <div id="slip" aria-hidden="true"></div>
+<script src="data.js"></script>
+<script src="qr.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
