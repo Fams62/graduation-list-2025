@@ -9,6 +9,84 @@ const el = (tag, text, cls) => {
   return e;
 };
 
+// ---- Gown collection slip (printable, with QR code) ----
+const GRAD_YEAR = '2025';
+const COLLEGE_NAME = 'Wiawso College of Education';
+const AFFILIATION = 'Affiliated to University of Skills Training and Entrepreneurial Development';
+
+// "SURNAME, FIRST" -> "FIRST SURNAME"
+function displayName(name) {
+  const [last, first] = name.split(',').map((x) => x.trim());
+  return `${first || ''} ${last}`.trim().toUpperCase();
+}
+
+// Draw the pre-built QR matrix as an SVG (numbers only, so safe to build as markup)
+function qrSvg(reg) {
+  const entry = GOWN_QR[reg];
+  if (!entry) return '';
+  const [, n, b64] = entry;
+  const bytes = atob(b64);
+  let path = '';
+  for (let i = 0; i < n * n; i++) {
+    if ((bytes.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1) path += `M${i % n} ${Math.floor(i / n)}h1v1h-1z`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code for gown collection"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+}
+
+function buildSlip(s) {
+  const serial = GOWN_QR[s.reg] ? String(GOWN_QR[s.reg][0]).padStart(4, '0') : '';
+  const slip = $('#slip');
+  slip.replaceChildren();
+  const frame = el('div', undefined, 'sl-frame');
+
+  const head = el('div', undefined, 'sl-head');
+  const left = el('div');
+  left.append(el('h1', COLLEGE_NAME.toUpperCase()), el('p', AFFILIATION), el('b', `${GRAD_YEAR} GRADUATION`));
+  const title = el('div', undefined, 'sl-title');
+  title.append(el('span', 'GOWN COLLECTION SLIP'), el('small', serial ? `No. ${serial}` : ''));
+  head.append(left, title);
+
+  const body = el('div', undefined, 'sl-body');
+  const info = el('div', undefined, 'sl-info');
+  const field = (label, value, cls) => {
+    const f = el('div', undefined, 'sl-field');
+    f.append(el('small', label), el('div', value, cls));
+    return f;
+  };
+  const row = el('div', undefined, 'sl-row');
+  row.append(field('REGISTRATION NO.', s.reg, 'sl-val'), field('YEAR OF GRADUATION', GRAD_YEAR, 'sl-val'));
+  const cls = el('div', undefined, 'sl-field');
+  cls.append(el('small', 'CLASS OF DEGREE'), el('div', s.className, 'sl-pill'));
+  info.append(field('GRADUATE NAME', displayName(s.name), 'sl-name'), row, field('PROGRAMME', s.program, 'sl-val'), cls);
+
+  const qr = el('div', undefined, 'sl-qr');
+  const box = el('div', undefined, 'sl-qrbox');
+  box.innerHTML = qrSvg(s.reg);
+  qr.append(box, el('b', 'SCAN AT THE GOWN DESK'));
+  body.append(info, qr);
+
+  const office = el('div', undefined, 'sl-office');
+  const checks = el('div', undefined, 'sl-checks');
+  checks.append(el('small', 'FOR OFFICE USE ONLY'));
+  ['Gown', 'Hood', 'Cap'].forEach((t) => { const c = el('span', t); c.prepend(el('i')); checks.append(c); });
+  const lines = el('div', undefined, 'sl-lines');
+  ['Gown size', 'Student\u2019s signature', 'Date', 'Issued by'].forEach((t) => {
+    const l = el('div'); l.append(el('span'), el('small', t)); lines.append(l);
+  });
+  office.append(checks, lines);
+
+  frame.append(head, body, office, el('p', 'Please present this slip at the gown desk. It is valid only for the graduate named above.', 'sl-note'));
+  slip.append(frame);
+}
+
+function printSlip(s) {
+  buildSlip(s);
+  const old = document.title;
+  document.title = `Gown Collection Slip - ${displayName(s.name)}`;
+  window.print();
+  setTimeout(() => { document.title = old; }, 500);
+}
+
 // Exact registration number match only
 function find(reg) {
   for (const p of GRADUATES)
@@ -88,6 +166,11 @@ form.addEventListener('submit', (e) => {
     [s.className, 'class'],
     ['We are proud of your hard work. We wish you success in your teaching career!']
   ]);
+  const btn = el('button', ' Print my gown collection slip', 'print-btn');
+  btn.type = 'button';
+  btn.insertAdjacentHTML('afterbegin', ICONS.cap);
+  btn.addEventListener('click', () => printSlip(s));
+  message.querySelector('.caption').append(btn);
   speak(`Congratulations, ${spokenName(s.name)}. You are eligible to graduate.`);
 });
 
